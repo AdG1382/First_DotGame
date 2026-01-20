@@ -3,140 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <title>Physics Dot Game - Interactive Learning</title>
-  <style>
-    body {
-      margin: 0;
-      background: #111;
-      overflow: hidden;
-      font-family: Arial, sans-serif;
-      color: white;
-    }
-    canvas {
-      display: block;
-      background: #000;
-    }
-    .info {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(0,0,0,0.8);
-      padding: 15px;
-      border-radius: 8px;
-      font-size: 14px;
-      max-width: 300px;
-      border: 1px solid #333;
-    }
-    .physics-display {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(0,0,0,0.8);
-      padding: 15px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 12px;
-      border: 1px solid #333;
-    }
-    .controls {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0,0,0,0.8);
-      padding: 10px 20px;
-      border-radius: 8px;
-      text-align: center;
-      border: 1px solid #333;
-    }
-    .color-selector {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0,0,0,0.8);
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #333;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    .controls-panel {
-      position: absolute;
-      top: 60px;
-      left: 10px;
-      background: rgba(0,0,0,0.8);
-      padding: 15px;
-      border-radius: 8px;
-      border: 1px solid #333;
-      max-width: 250px;
-    }
-    .slider-container {
-      margin: 10px 0;
-    }
-    .slider {
-      width: 100%;
-      margin: 5px 0;
-    }
-    .toggle-btn {
-      background: #4CAF50;
-      color: white;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 4px;
-      cursor: pointer;
-      margin: 5px 0;
-    }
-    .toggle-btn.off {
-      background: #f44336;
-    }
-    .physics-value {
-      font-family: monospace;
-      color: #FFC107;
-      margin: 5px 0;
-    }
-    .color-option {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: all 0.3s ease;
-    }
-    .color-option:hover {
-      transform: scale(1.1);
-    }
-    .color-option.selected {
-      border-color: white;
-      box-shadow: 0 0 10px rgba(255,255,255,0.5);
-    }
-    h3 {
-      margin: 0 0 10px 0;
-      color: #4CAF50;
-    }
-    .concept {
-      margin: 5px 0;
-      padding: 5px;
-      background: rgba(76, 175, 80, 0.1);
-      border-left: 3px solid #4CAF50;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <canvas id="game"></canvas>
   
   <div class="info">
     <h3>Physics Concepts</h3>
-    <div class="concept"><strong>Inertia:</strong> Dot keeps moving when keys released</div>
-    <div class="concept"><strong>Force→Acceleration:</strong> Keys apply constant force</div>
-    <div class="concept"><strong>Friction:</strong> Velocity decreases (v×0.98)</div>
-    <div class="concept"><strong>Discrete Time:</strong> 60 updates/second</div>
+    <div class="concept"><strong>Kinematics:</strong> Position, displacement, velocity vectors</div>
+    <div class="concept"><strong>Newton's Laws:</strong> F=ma, inertia, force→acceleration</div>
+    <div class="concept"><strong>Friction:</strong> Velocity damping, energy dissipation</div>
+    <div class="concept"><strong>Momentum:</strong> p=mv, conservation in collisions</div>
+    <div class="concept"><strong>Energy:</strong> KE=½mv², work-energy theorem</div>
   </div>
   
   <div class="physics-display" id="physicsDisplay">
     Position: (0, 0)<br>
     Velocity: (0.00, 0.00)<br>
     Speed: 0.00
+  </div>
+  
+  <div class="enhanced-physics-display" id="enhancedPhysicsDisplay">
+    Momentum: 0.00<br>
+    Kinetic Energy: 0.00<br>
+    Mass: 1.0
+  </div>
+  
+  <div class="work-energy-display" id="workEnergyDisplay">
+    Work by Force: 0.000<br>
+    Work by Gravity: 0.000<br>
+    Work by Friction: 0.000<br>
+    Total Work: 0.000<br>
+    Cumulative Work: 0.00
   </div>
   
   <div class="controls-panel">
@@ -147,6 +45,16 @@
       <input type="range" class="slider" id="massSlider" min="0.5" max="5" step="0.1" value="1">
     </div>
     
+    <div class="slider-container">
+      <label>Force Strength: <span id="forceValue">0.2</span></label>
+      <input type="range" class="slider" id="forceSlider" min="0.1" max="1.0" step="0.1" value="0.2">
+    </div>
+    
+    <div class="slider-container">
+      <label>Friction Coefficient: <span id="frictionValue">0.98</span></label>
+      <input type="range" class="slider" id="frictionSlider" min="0.9" max="1.0" step="0.01" value="0.98">
+    </div>
+    
     <div class="physics-value">
       Acceleration: <span id="accelDisplay">(0.00, 0.00)</span>
     </div>
@@ -155,6 +63,47 @@
     <button class="toggle-btn" id="gravityToggle">Gravity: OFF</button>
     <button class="toggle-btn" id="pauseToggle">Pause: OFF</button>
     <button class="toggle-btn" id="stepBtn">Step →</button>
+    
+    <div class="multi-dot-controls">
+      <button class="action-btn" id="addDotBtn">Add Dot</button>
+      <button class="action-btn" id="removeDotBtn">Remove Dot</button>
+      <button class="action-btn" id="clearDotsBtn">Clear All</button>
+    </div>
+    
+    <div class="projectile-controls">
+      <h5 style="margin: 15px 0 10px 0; color: #FF9800;">Projectile Motion</h5>
+      <button class="toggle-btn" id="projectileToggle">Projectile Mode: OFF</button>
+      <button class="toggle-btn" id="trajectoryToggle">Show Trajectory: OFF</button>
+      
+      <div class="slider-container">
+        <label>Launch Angle: <span id="angleValue">45</span>°</label>
+        <input type="range" class="slider" id="angleSlider" min="0" max="90" step="1" value="45">
+      </div>
+      
+      <div class="slider-container">
+        <label>Launch Speed: <span id="speedValue">10.0</span></label>
+        <input type="range" class="slider" id="speedSlider" min="5" max="30" step="0.5" value="10">
+      </div>
+      
+      <button class="action-btn" id="launchBtn">🚀 Launch</button>
+    </div>
+    
+    <div class="circular-controls">
+      <h5 style="margin: 15px 0 10px 0; color: #9C27B0;">Circular Motion</h5>
+      <button class="toggle-btn" id="circularToggle">Circular Mode: OFF</button>
+      
+      <div class="slider-container">
+        <label>Radius: <span id="radiusValue">100</span>px</label>
+        <input type="range" class="slider" id="radiusSlider" min="50" max="200" step="10" value="100">
+      </div>
+      
+      <div class="slider-container">
+        <label>Centripetal Force: <span id="centripetalValue">0.50</span></label>
+        <input type="range" class="slider" id="centripetalSlider" min="0.1" max="2.0" step="0.1" value="0.5">
+      </div>
+      
+      <button class="action-btn" id="resetCircularBtn">↺ Reset Position</button>
+    </div>
   </div>
 
   <div class="color-selector">
@@ -171,327 +120,11 @@
     Hold to accelerate • Release to see inertia
   </div>
 
-  <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
-
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    let dot = {
-      x: canvas.width / 2,
-      y: canvas.height / 2,
-      radius: 8,
-      vx: 0,
-      vy: 0,
-      trail: [],
-      color: '#4CAF50',
-      mass: 1.0
-    };
-
-    let gameState = {
-      frictionEnabled: true,
-      gravityEnabled: false,
-      isPaused: false,
-      forceX: 0,
-      forceY: 0,
-      gravity: 0.1
-    };
-
-    const colorSchemes = {
-      '#4CAF50': {
-        arrow: '#FF5722',
-        trail: 'rgba(76, 175, 80, 0.3)',
-        border: '#81C784'
-      },
-      '#2196F3': {
-        arrow: '#FFC107',
-        trail: 'rgba(33, 150, 243, 0.3)',
-        border: '#64B5F6'
-      },
-      '#FF9800': {
-        arrow: '#4CAF50',
-        trail: 'rgba(255, 152, 0, 0.3)',
-        border: '#FFB74D'
-      },
-      '#E91E63': {
-        arrow: '#00BCD4',
-        trail: 'rgba(233, 30, 99, 0.3)',
-        border: '#F06292'
-      },
-      '#9C27B0': {
-        arrow: '#FFEB3B',
-        trail: 'rgba(156, 39, 176, 0.3)',
-        border: '#BA68C8'
-      }
-    };
-
-    let keys = {};
-
-    window.addEventListener("keydown", (e) => {
-      keys[e.key] = true;
-    });
-
-    window.addEventListener("keyup", (e) => {
-      keys[e.key] = false;
-    });
-
-    // Color selector functionality
-    document.querySelectorAll('.color-option').forEach(option => {
-      option.addEventListener('click', function() {
-        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
-        this.classList.add('selected');
-        dot.color = this.dataset.color;
-      });
-    });
-
-    // Mass slider
-    const massSlider = document.getElementById('massSlider');
-    const massValue = document.getElementById('massValue');
-    massSlider.addEventListener('input', function() {
-      dot.mass = parseFloat(this.value);
-      massValue.textContent = dot.mass.toFixed(1);
-    });
-
-    // Toggle buttons
-    const frictionToggle = document.getElementById('frictionToggle');
-    const gravityToggle = document.getElementById('gravityToggle');
-    const pauseToggle = document.getElementById('pauseToggle');
-    const stepBtn = document.getElementById('stepBtn');
-
-    frictionToggle.addEventListener('click', function() {
-      gameState.frictionEnabled = !gameState.frictionEnabled;
-      this.textContent = `Friction: ${gameState.frictionEnabled ? 'ON' : 'OFF'}`;
-      this.classList.toggle('off', !gameState.frictionEnabled);
-    });
-
-    gravityToggle.addEventListener('click', function() {
-      gameState.gravityEnabled = !gameState.gravityEnabled;
-      this.textContent = `Gravity: ${gameState.gravityEnabled ? 'ON' : 'OFF'}`;
-      this.classList.toggle('off', !gameState.gravityEnabled);
-    });
-
-    pauseToggle.addEventListener('click', function() {
-      gameState.isPaused = !gameState.isPaused;
-      this.textContent = `Pause: ${gameState.isPaused ? 'ON' : 'OFF'}`;
-      this.classList.toggle('off', gameState.isPaused);
-    });
-
-    stepBtn.addEventListener('click', function() {
-      if (gameState.isPaused) {
-        updatePhysics();
-        drawDot();
-      }
-    });
-
-    function drawDot() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // Draw border
-      ctx.strokeStyle = 'rgba(255, 255, 255, 1)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(0, 0, canvas.width, canvas.height);
-      
-      // Draw floor if gravity enabled
-      if (gameState.gravityEnabled) {
-        const floorY = canvas.height - 50;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, floorY);
-        ctx.lineTo(canvas.width, floorY);
-        ctx.stroke();
-      }
-      
-      // Draw grid for reference
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= canvas.width; x += 50) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-      }
-      for (let y = 0; y <= canvas.height; y += 50) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
-      }
-      
-      // Draw trail
-      if (dot.trail.length > 1) {
-        const scheme = colorSchemes[dot.color];
-        ctx.strokeStyle = scheme.trail;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(dot.trail[0].x, dot.trail[0].y);
-        for (let i = 1; i < dot.trail.length; i++) {
-          ctx.lineTo(dot.trail[i].x, dot.trail[i].y);
-        }
-        ctx.stroke();
-      }
-      
-      // Draw force vector (when keys pressed)
-      const forceScale = 100;
-      if (Math.abs(gameState.forceX) > 0.01 || Math.abs(gameState.forceY) > 0.01) {
-        ctx.strokeStyle = '#FF0000';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(dot.x, dot.y);
-        ctx.lineTo(dot.x + gameState.forceX * forceScale, dot.y + gameState.forceY * forceScale);
-        ctx.stroke();
-        
-        // Force arrow head
-        const angle = Math.atan2(gameState.forceY, gameState.forceX);
-        const arrowLength = 10;
-        ctx.beginPath();
-        ctx.moveTo(dot.x + gameState.forceX * forceScale, dot.y + gameState.forceY * forceScale);
-        ctx.lineTo(
-          dot.x + gameState.forceX * forceScale - arrowLength * Math.cos(angle - Math.PI/6),
-          dot.y + gameState.forceY * forceScale - arrowLength * Math.sin(angle - Math.PI/6)
-        );
-        ctx.moveTo(dot.x + gameState.forceX * forceScale, dot.y + gameState.forceY * forceScale);
-        ctx.lineTo(
-          dot.x + gameState.forceX * forceScale - arrowLength * Math.cos(angle + Math.PI/6),
-          dot.y + gameState.forceY * forceScale - arrowLength * Math.sin(angle + Math.PI/6)
-        );
-        ctx.stroke();
-      }
-      
-      // Draw velocity vector
-      const vectorScale = 20;
-      if (Math.abs(dot.vx) > 0.1 || Math.abs(dot.vy) > 0.1) {
-        const scheme = colorSchemes[dot.color];
-        ctx.strokeStyle = scheme.arrow;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(dot.x, dot.y);
-        ctx.lineTo(dot.x + dot.vx * vectorScale, dot.y + dot.vy * vectorScale);
-        ctx.stroke();
-        
-        // Arrow head
-        const angle = Math.atan2(dot.vy, dot.vx);
-        const arrowLength = 8;
-        ctx.beginPath();
-        ctx.moveTo(dot.x + dot.vx * vectorScale, dot.y + dot.vy * vectorScale);
-        ctx.lineTo(
-          dot.x + dot.vx * vectorScale - arrowLength * Math.cos(angle - Math.PI/6),
-          dot.y + dot.vy * vectorScale - arrowLength * Math.sin(angle - Math.PI/6)
-        );
-        ctx.moveTo(dot.x + dot.vx * vectorScale, dot.y + dot.vy * vectorScale);
-        ctx.lineTo(
-          dot.x + dot.vx * vectorScale - arrowLength * Math.cos(angle + Math.PI/6),
-          dot.y + dot.vy * vectorScale - arrowLength * Math.sin(angle + Math.PI/6)
-        );
-        ctx.stroke();
-      }
-      
-      // Draw dot
-      const scheme = colorSchemes[dot.color];
-      ctx.beginPath();
-      ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
-      ctx.fillStyle = dot.color;
-      ctx.fill();
-      ctx.strokeStyle = scheme.border;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    function updatePhysics() {
-      // Calculate forces based on input
-      gameState.forceX = 0;
-      gameState.forceY = 0;
-      const forceMagnitude = 0.2;
-      
-      if (keys["ArrowUp"]) gameState.forceY = -forceMagnitude;
-      if (keys["ArrowDown"]) gameState.forceY = forceMagnitude;
-      if (keys["ArrowLeft"]) gameState.forceX = -forceMagnitude;
-      if (keys["ArrowRight"]) gameState.forceX = forceMagnitude;
-      
-      // Apply F = ma (acceleration = force / mass)
-      const ax = gameState.forceX / dot.mass;
-      const ay = gameState.forceY / dot.mass;
-      
-      // Update velocity using acceleration
-      dot.vx += ax;
-      dot.vy += ay;
-      
-      // Apply gravity if enabled
-      if (gameState.gravityEnabled) {
-        dot.vy += gameState.gravity;
-      }
-      
-      // Update position using velocity
-      dot.x += dot.vx;
-      dot.y += dot.vy;
-      
-      // Apply friction if enabled
-      if (gameState.frictionEnabled) {
-        dot.vx *= 0.98;
-        dot.vy *= 0.98;
-      }
-      
-      // Boundary collisions
-      if (dot.x - dot.radius < 0) {
-        dot.x = dot.radius;
-        dot.vx *= -0.8;
-      }
-      if (dot.x + dot.radius > canvas.width) {
-        dot.x = canvas.width - dot.radius;
-        dot.vx *= -0.8;
-      }
-      
-      // Floor collision if gravity enabled
-      if (gameState.gravityEnabled) {
-        const floorY = canvas.height - 50;
-        if (dot.y + dot.radius > floorY) {
-          dot.y = floorY - dot.radius;
-          dot.vy *= -0.6; // Inelastic collision
-        }
-      } else {
-        // Normal ceiling/floor collision
-        if (dot.y - dot.radius < 0) {
-          dot.y = dot.radius;
-          dot.vy *= -0.8;
-        }
-        if (dot.y + dot.radius > canvas.height) {
-          dot.y = canvas.height - dot.radius;
-          dot.vy *= -0.8;
-        }
-      }
-      
-      // Update trail
-      dot.trail.push({ x: dot.x, y: dot.y });
-      if (dot.trail.length > 30) {
-        dot.trail.shift();
-      }
-      
-      // Update displays
-      updatePhysicsDisplay();
-      updateAccelerationDisplay(ax, ay);
-    }
+  <script type="module">
+    import { Game } from './js/game.js';
     
-    function updateAccelerationDisplay(ax, ay) {
-      document.getElementById('accelDisplay').textContent = `(${ax.toFixed(2)}, ${ay.toFixed(2)})`;
-    }
-    
-    function updatePhysicsDisplay() {
-      const speed = Math.sqrt(dot.vx * dot.vx + dot.vy * dot.vy);
-      document.getElementById('physicsDisplay').innerHTML = 
-        `Position: (${Math.round(dot.x)}, ${Math.round(dot.y)})<br>` +
-        `Velocity: (${dot.vx.toFixed(2)}, ${dot.vy.toFixed(2)})<br>` +
-        `Speed: ${speed.toFixed(2)}`;
-    }
-
-    function update() {
-      if (!gameState.isPaused) {
-        updatePhysics();
-      }
-      drawDot();
-      requestAnimationFrame(update);
-    }
-    update();
+    const game = new Game();
+    game.start();
   </script>
 </body>
 </html>
